@@ -449,11 +449,11 @@ Azure SQL は、3クラウドの中で**データベースエンジン自体に�
 
 原本の各評価項目は、以下の公開標準・技術資料の原則に基づいています。
 
+## 6. 参考とする公開標準・ガイドライン
+
+本ガイドの各評価項目は、以下の公開標準・技術資料の原則に基づいている。
+
 - **OWASP Database Security Cheat Sheet**: アプリケーション境界およびDB設定の基本的な防御要件（`https://cheatsheetseries.owasp.org/cheatsheets/Database_Security_Cheat_Sheet.html`）
-- **NIST SP 800-53 Rev. 5**: アクセス制御（AC）、監査と説明責任（AU）、システムおよび通信保護（SC）などの統制基準（`https://csrc.nist.gov/pubs/sp/800/53/r5/upd1/final`）
-- **CIS Benchmarks（PostgreSQL / MySQL / AWS / Google Cloud / Azure）**: 製品・クラウド別の具体的な設定強化基準（`https://www.cisecurity.org/cis-benchmarks`）
-- **PCI DSS v4.0**: 決済情報を扱う環境におけるネットワーク分離、暗号化、鍵管理、アクセス制御、ログ監視の厳格な要件（`https://www.pcisecuritystandards.org/`）
-- **個人情報保護委員会（日本）ガイドライン（通則編・安全管理措置）**: 組織的・人的・物理的・技術的安全管理措置の枠組み（`https://www.ppc.go.jp/`）
 
 ---
 
@@ -466,3 +466,5 @@ Azure SQL は、3クラウドの中で**データベースエンジン自体に�
 3. [チェックリスト](#2-統合チェックリスト全34項目)の Critical 14項目を ○△× で判定する
 4. Critical の「×」を1〜2週間で潰す（フェーズ1）
 5. High、Medium の順に計画を立てて進める（フェーズ2・3）
+
+検索エンジン（Elasticsearch など）やファイルストレージ（S3 など）も評価範囲に含む場合は、続けて [応用編C（検索エンジンとファイルストレージ）](04_search_and_storage.md) へ進んでください。
