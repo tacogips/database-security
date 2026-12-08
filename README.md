@@ -39,8 +39,12 @@ flowchart TB
 | [06_auditing_detection_and_incident_response.md](06_auditing_detection_and_incident_response.md) | 監査ログ・異常検知・初動対応 | 監査対象イベント、改ざん防止、大量抽出等の異常検知、漏洩疑い時の封じ込めと証跡保全 |
 | [07_hardening_and_application_defense.md](07_hardening_and_application_defense.md) | 基盤堅牢化・アプリ境界防御 | パッチ管理、不要機能の無効化、SQLインジェクション対策、IaCと設定ドリフト検知 |
 | [08_assessment_checklist_and_evidence.md](08_assessment_checklist_and_evidence.md) | 統合評価チェックリスト・証跡収集 | 実務用の全項目チェックリスト、重要度定義、3フェーズの是正ロードマップ |
-| [09_leakage_scenarios_and_command_cheatsheet.md](09_leakage_scenarios_and_command_cheatsheet.md) | 漏洩シナリオ分析・監査コマンド集 | 典型的なDB漏洩4ケースの多層防御トレース、AWS / Google Cloud / PostgreSQL / MySQL 横断監査コマンド早見表 |
+| [09_leakage_scenarios_and_command_cheatsheet.md](09_leakage_scenarios_and_command_cheatsheet.md) | 漏洩シナリオ分析・監査コマンド集 | 典型的なDB漏洩4ケース＋検索エンジン・ファイルストレージ2ケースの多層防御トレース、AWS / Google Cloud / PostgreSQL / MySQL / Elasticsearch・OpenSearch / S3・GCS・Azure Blob 横断監査コマンド早見表 |
 | [10_cloud_vendor_features_comparison.md](10_cloud_vendor_features_comparison.md) | 3大クラウドDB機能比較 | Amazon Aurora、Google Cloud SQL for MySQL、Azure SQL の標準・オプションセキュリティ機能一覧と自社補完ギャップ |
+| [11_search_engine_security.md](11_search_engine_security.md) | 検索エンジン（Elasticsearch / OpenSearch 等）の保護 | 転置インデックス・動的マッピング・物理削除（トゥームストーン）、ノード間mTLS、DLS/FLS、元DBとの権限同期、RAG/ベクトル検索、Query DSL Injection・Painless制限、専用チェックリスト（`SE-01`〜`SE-12`） |
+| [12_file_storage_security.md](12_file_storage_security.md) | ファイルストレージ（オブジェクトストレージ・共有FS）の保護 | 公開ブロック・レガシーACL廃止、外部バケット持ち出し防止（`ResourceOrgID`等）、署名付きURL統制、マルウェア/CDR・Stored XSS・EXIF除去、WORM・DSPM、EFS/NFS/SMB固有対策、専用チェックリスト（`FS-01`〜`FS-12`） |
+
+※ 7つの防御層の基本フレームワークはデータベースだけでなく、**検索エンジン（11章）**および**ファイルストレージ（12章）**にも共通して適用できるが、それぞれ固有のデータ構造・プロトコル・攻撃面があるため、11章・12章で差分と追加チェックリストを整理している。
 
 ---
 

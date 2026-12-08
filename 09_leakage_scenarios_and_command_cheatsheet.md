@@ -2,7 +2,7 @@
 
 [← 前へ: 8. 統合評価チェックリスト・証跡収集ガイド](08_assessment_checklist_and_evidence.md) | [目次](README.md) | [次へ: 10. 3大クラウドマネージドDBのセキュリティ機能一覧と比較 →](10_cloud_vendor_features_comparison.md)
 
-本章では、実務で繰り返し発生している**典型的な情報漏洩シナリオ（4ケース）**を取り上げ、「なぜ漏洩が起きたのか」「本ガイドのどの評価項目を満たしていれば防げた／被害を極小化できたか」を具体的にトレースする。後半には、評価担当者が現場ですぐ使える**横断監査コマンド早見表**をまとめた。
+本章では、実務で繰り返し発生している**典型的な情報漏洩シナリオ（DB 4ケース＋検索エンジン・ファイルストレージ 2ケース）**を取り上げ、「なぜ漏洩が起きたのか」「本ガイドのどの評価項目を満たしていれば防げた／被害を極小化できたか」を具体的にトレースする。後半には、評価担当者が現場ですぐ使える**横断監査コマンド早見表**をまとめた。
 
 ---
 
@@ -52,6 +52,30 @@
   - `LP-02`（ログへの機微情報混入防止）: `log_parameter_max_length = 0` および `pgaudit.log_parameter = off` の設定。
   - `CR-03` / `CR-02`: パスワードやトークンをDBへ平文で渡さず、アプリ側でハッシュ化・暗号化してから渡す設計。
   - `LP-02`（定期検査）: ログ基盤に対する機微情報パターン（メール・Bearerトークン等）の定期スキャン。
+
+### シナリオ5：無認証のまま公開された検索クラスターからの全件流出
+
+- **発生の流れ**:
+  1. 商品検索の高速化のため、顧客DBの内容（氏名・メール・購入履歴）を Elasticsearch に同期していた。動的マッピングのため、開発途中で追加した `phone` や `address` も自動でインデックス化されていた。
+  2. 検証用に構築したクラスターを「一時的に」本番データで使い始め、セキュリティ機能を無効（`xpack.security.enabled: false`）のまま、パブリックIPで 9200 番を開けていた。
+  3. インターネット全体を走査する検索サービスに見つけられ、`GET /_cat/indices` で一覧を取られたあと、`_search` で全件を抜き取られた。最後にインデックスが削除され、身代金要求のメモだけが残された。
+- **欠けていた評価項目と防げたはずの層**:
+  - `SE-03`（閉域化と認証必須化）／`NW-01`（閉域配置）: 9200 番がインターネットから到達できず、匿名リクエストが拒否されていれば発見すらされなかった。
+  - `SE-01`（機微項目除外と動的マッピング禁止）: 検索に不要な電話番号・住所が入っていなければ、被害の範囲は大きく縮んだ。
+  - `SE-09`（スナップショット保護）: 非公開かつ WORM 保護されたスナップショットがあれば、削除後も復旧できた。
+  - `AU-03`／`SE-10`（異常検知・監査ログ）: 見知らぬIPからの全インデックス列挙と大量 `_search` を検知できた。
+
+### シナリオ6：長寿命 SAS トークン付きURLの貼り付けによるストレージ流出
+
+- **発生の流れ**:
+  1. 取引先とのファイル受け渡しのため、運用者が Azure ポータルからストレージアカウントキーで署名した**有効期限1年・コンテナ全体の読み書き可能な Account SAS** を発行した。
+  2. そのURLを社内チャット、チケット、取引先へのメールに貼り付けた。やがて取引先側の環境から流出し、第三者がコンテナ内の顧客帳票を一括ダウンロードした。
+  3. 発覚後に SAS を取り消そうとしたが、Account SAS は**ストレージアカウントキーをローテーションしない限り無効化できず**、同じキーを使う本番アプリの設定変更まで必要になった。
+- **欠けていた評価項目と防げたはずの層**:
+  - `FS-04`（署名付きURLの短寿命化）: 有効期限を数分〜数時間に、範囲を特定ファイル・読み取りのみに絞るべきだった。
+  - `FS-11`（取り消せない共有手段の排除）: Shared Key 認可を無効化し、Entra ID ベースの User Delegation SAS に統一していれば、長寿命の Account SAS はそもそも発行できなかった。
+  - `LP-05`（エクスポート統制）: 外部とのファイル受け渡しは、期限・監査付きの専用サービス経由にすべきだった。
+  - `FS-10`／`AU-03`（データプレーン監査・異常検知）: 未知のIPからの大量ダウンロードを Defender for Storage 等で検知できた。
 
 ---
 
@@ -121,4 +145,62 @@ SHOW VARIABLES WHERE Variable_name IN (
 SELECT user, host, plugin, Super_priv, File_priv, Grant_priv, account_locked
 FROM mysql.user
 WHERE host = '%' OR Super_priv = 'Y' OR File_priv = 'Y' OR Grant_priv = 'Y';
+```
+
+### Elasticsearch / OpenSearch（クラスターの外から・中から）
+```bash
+# 1. 匿名アクセスの確認（認証なしで 200 とクラスター情報が返れば即是正対象）
+curl -s -o /dev/null -w '%{http_code}\n' https://<host>:9200/
+curl -s https://<host>:9200/_cat/indices?v
+
+# 2. 認証済みで、自分のロールと実効権限を確認
+curl -s -u <user> https://<host>:9200/_security/_authenticate?pretty          # Elasticsearch
+curl -s -u <user> https://<host>:9200/_plugins/_security/authinfo?pretty      # OpenSearch
+
+# 3. セキュリティ・スクリプト・高負荷クエリ関連の設定確認（既定値も含めて表示）
+curl -s -u <user> "https://<host>:9200/_cluster/settings?include_defaults=true&flat_settings=true" | \
+  grep -E 'xpack.security|plugins.security|script.allowed|allow_expensive_queries|destructive_requires_name'
+
+# 4. 登録済みスナップショットリポジトリ（見知らぬ外部バケットが登録されていないか）
+curl -s -u <user> https://<host>:9200/_snapshot?pretty
+
+# 5. 動的マッピングが strict / false になっているか（インデックスごと）
+curl -s -u <user> "https://<host>:9200/<index>/_mapping?filter_path=*.mappings.dynamic"
+
+# 6. Amazon OpenSearch Service：VPC配置・FGAC・ノード間暗号化・保存時暗号化・HTTPS強制・監査ログ
+aws opensearch describe-domain --domain-name <domain> \
+  --query 'DomainStatus.{VPC:VPCOptions.VPCId,FGAC:AdvancedSecurityOptions.Enabled,N2N:NodeToNodeEncryptionOptions.Enabled,AtRest:EncryptionAtRestOptions.Enabled,HTTPS:DomainEndpointOptions.EnforceHTTPS,TLS:DomainEndpointOptions.TLSSecurityPolicy,Logs:LogPublishingOptions}'
+```
+
+### オブジェクトストレージ（S3 / GCS / Azure Blob）
+```bash
+# --- AWS S3 ---
+# 1. アカウント単位とバケット単位の公開ブロック、バケットが公開状態か
+aws s3control get-public-access-block --account-id <account-id>
+aws s3api get-public-access-block --bucket <bucket>
+aws s3api get-bucket-policy-status --bucket <bucket>
+
+# 2. レガシーACLの無効化（BucketOwnerEnforced になっているか）
+aws s3api get-bucket-ownership-controls --bucket <bucket>
+
+# 3. 既定の暗号化（KMS鍵・Bucket Key・SSE-C のブロック状況）、バージョニング、Object Lock
+aws s3api get-bucket-encryption --bucket <bucket>
+aws s3api get-bucket-versioning --bucket <bucket>
+aws s3api get-object-lock-configuration --bucket <bucket>
+
+# 4. データイベント（GetObject 等）が CloudTrail に記録されているか
+aws cloudtrail get-event-selectors --trail-name <trail>
+
+# --- Google Cloud Storage ---
+# 5. 公開アクセス防止・均一なバケットレベルアクセス・保持ポリシー
+gcloud storage buckets describe gs://<bucket> \
+  --format="yaml(public_access_prevention,uniform_bucket_level_access,retention_policy,versioning_enabled,default_kms_key)"
+
+# 6. allUsers / allAuthenticatedUsers が付与されていないか
+gcloud storage buckets get-iam-policy gs://<bucket> --format=json | grep -E 'allUsers|allAuthenticatedUsers'
+
+# --- Azure Blob Storage ---
+# 7. 匿名公開・Shared Key 認可・HTTPS 強制・最小TLS
+az storage account show --name <account> --resource-group <rg> \
+  --query '{publicBlob:allowBlobPublicAccess,sharedKey:allowSharedKeyAccess,httpsOnly:enableHttpsTrafficOnly,minTls:minimumTlsVersion,publicNetwork:publicNetworkAccess}'
 ```

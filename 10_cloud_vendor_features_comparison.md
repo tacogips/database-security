@@ -1,6 +1,6 @@
 # 10. 3大クラウドマネージドDBのセキュリティ機能一覧と比較
 
-[← 前へ: 9. 典型的なDB漏洩シナリオ分析と監査コマンド早見表](09_leakage_scenarios_and_command_cheatsheet.md) | [目次へ戻る](README.md)
+[← 前へ: 9. 典型的なDB漏洩シナリオ分析と監査コマンド早見表](09_leakage_scenarios_and_command_cheatsheet.md) | [目次へ戻る](README.md) | [次へ: 11. 検索エンジン（Elasticsearch / OpenSearch 等）の保護 →](11_search_engine_security.md)
 
 本章では、**Amazon Aurora（MySQL互換中心・PostgreSQL差分含む）**、**Google Cloud SQL for MySQL**、**Azure SQL（Azure SQL Database / Azure SQL Managed Instance）** の3サービスに絞り、各クラウドベンダーが標準・オプションで提供しているセキュリティ・機微情報保護・漏洩対策機能を洗い出して比較する。
 
@@ -125,3 +125,7 @@ Azure SQL は、3クラウドの中で**データベースエンジン自体に�
 | **Amazon Aurora（MySQL）** | 閉域VPC＋RDS Proxy、Secrets Manager自動管理、DASによる改ざん不能な監査ストリーム、AWS Backup Vault Lock | ① **項目単位暗号化**（アプリ側でKMS＋AEAD実装が必要）<br/>② **動的マスキング・列自動分類**（台帳＋ビュー/アプリ制御が必要）<br/>③ **GuardDutyのクエリ/大量抽出検知はMySQL非対応**（Advanced Auditing / DAS＋SIEM検知ルールで補完） |
 | **Google Cloud SQL for MySQL** | PSC＋Cloud SQL Auth Proxy、IAM認証（短寿命トークン）、VPC Service Controls、Enhanced backups（Vault隔離） | ① **項目単位暗号化・動的マスキング・RLS**（MySQL標準の制約。アプリ層暗号化・ビュー・データ分類台帳で補完）<br/>② **SQLi・大量抽出のクエリ単位異常検知**（`cloudsql_mysql_audit` → Cloud Logging / SIEM で独自検知ルールを構築） |
 | **Azure SQL** | Always Encrypted（DBA隠蔽）、DDM・RLS・データ分類、Entra-only認証、Defender for SQL（VA＋ATP）、Ledger | ① **二次流出経路の統制**（DWH・BI・アプリログ・開発環境コピーへの持ち出しはDB外の統制が必要）<br/>② **Always Encrypted 運用時の鍵管理とアプリドライバ対応**（クライアント側の設定・鍵アクセス権限分離の徹底） |
+
+---
+
+[← 前へ: 9. 典型的なDB漏洩シナリオ分析と監査コマンド早見表](09_leakage_scenarios_and_command_cheatsheet.md) | [目次へ戻る](README.md) | [次へ: 11. 検索エンジン（Elasticsearch / OpenSearch 等）の保護 →](11_search_engine_security.md)
