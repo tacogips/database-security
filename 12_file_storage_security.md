@@ -1,6 +1,6 @@
 # 12. ファイルストレージ（オブジェクトストレージ・共有ファイルシステム）の保護と固有の評価観点
 
-[← 前へ: 11. 検索エンジン（Elasticsearch / OpenSearch 等）の保護と固有の評価観点](11_search_engine_security.md) | [目次](README.md)
+[← 前へ: 11. 検索エンジン（Elasticsearch / OpenSearch 等）の保護と固有の評価観点](11_search_engine_security.md) | [目次](README.md) | [次へ: 13. Webサーバーへのログイン認証管理 →](13_web_server_authentication.md)
 
 Amazon S3・Google Cloud Storage（GCS）・Azure Blob Storage などの**オブジェクトストレージ**や、Amazon EFS・NFS・Azure Files・SMB などの**共有ファイルシステム**も、**1章〜7章の「7つの防御層」の基本原則はデータベース（DB）と共通**である。
 
@@ -289,4 +289,4 @@ DB向けの統合チェックリスト（[8章](08_assessment_checklist_and_evid
 
 ---
 
-[← 前へ: 11. 検索エンジン（Elasticsearch / OpenSearch 等）の保護と固有の評価観点](11_search_engine_security.md) | [目次](README.md)
+[← 前へ: 11. 検索エンジン（Elasticsearch / OpenSearch 等）の保護と固有の評価観点](11_search_engine_security.md) | [目次](README.md) | [次へ: 13. Webサーバーへのログイン認証管理 →](13_web_server_authentication.md)
