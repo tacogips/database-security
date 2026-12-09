@@ -43,8 +43,10 @@ flowchart TB
 | [10_cloud_vendor_features_comparison.md](10_cloud_vendor_features_comparison.md) | 3大クラウドDB機能比較 | Amazon Aurora、Google Cloud SQL for MySQL、Azure SQL の標準・オプションセキュリティ機能一覧と自社補完ギャップ |
 | [11_search_engine_security.md](11_search_engine_security.md) | 検索エンジン（Elasticsearch / OpenSearch 等）の保護 | 転置インデックス・動的マッピング・物理削除（トゥームストーン）、ノード間mTLS、DLS/FLS、元DBとの権限同期、RAG/ベクトル検索、Query DSL Injection・Painless制限、専用チェックリスト（`SE-01`〜`SE-12`） |
 | [12_file_storage_security.md](12_file_storage_security.md) | ファイルストレージ（オブジェクトストレージ・共有FS）の保護 | 公開ブロック・レガシーACL廃止、外部バケット持ち出し防止（`ResourceOrgID`等）、署名付きURL統制、マルウェア/CDR・Stored XSS・EXIF除去、WORM・DSPM、EFS/NFS/SMB固有対策、専用チェックリスト（`FS-01`〜`FS-12`） |
+| [13_web_server_authentication.md](13_web_server_authentication.md) | Webサーバーへのログイン認証管理 | OS/インフラログイン（SSH・SSH CA・FIDO2鍵・SSM/IAP）、Webアプリ/管理画面ログイン（PW・OTP・Push・SSO・Passkey・mTLS）、Zero Trust（ZTNA/IAP・端末ポスチャ・Origin Bypass対策）、**オンプレ / AWS / Google Cloud / Azure 別の実現方法**、セッション管理、チェックリスト（`WA-01`〜`WA-12`） |
+| [14_app_to_db_credential_management.md](14_app_to_db_credential_management.md) | アプリサーバー→DB 接続情報の管理方式 | コード直書き・環境変数・暗号化ファイル・Secrets Manager自動ローテ・動的シークレット（Vault）・パスワードレスIAM認証・短寿命mTLS・認証プロキシの8パターン比較（Pros/Cons・Breachシナリオ・AWS/GCP/Azure/オンプレ実現方法・チェックリスト `AC-01`〜`AC-10`） |
 
-※ 7つの防御層の基本フレームワークはデータベースだけでなく、**検索エンジン（11章）**および**ファイルストレージ（12章）**にも共通して適用できるが、それぞれ固有のデータ構造・プロトコル・攻撃面があるため、11章・12章で差分と追加チェックリストを整理している。
+※ 7つの防御層の基本フレームワークはデータベースだけでなく、**検索エンジン（11章）**・**ファイルストレージ（12章）**・**Webサーバーのログイン認証管理（13章）**・**アプリ→DB接続情報管理（14章）**にも拡張し、それぞれの固有の攻撃面と追加チェックリストを整理している。
 
 ---
 
